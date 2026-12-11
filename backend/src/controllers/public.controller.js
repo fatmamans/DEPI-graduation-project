@@ -1,0 +1,2 @@
+import Portfolio from '../models/Portfolio.js';
+export async function getPublishedPortfolio(req,res,next){try{const p=await Portfolio.findOne({slug:req.params.slug.toLowerCase(),status:'published'}).select('title slug published_content published_at');if(!p)return res.status(404).json({message:'Published portfolio not found.'});return res.json({portfolio:{title:p.title,slug:p.slug,content:p.published_content,published_at:p.published_at}});}catch(e){return next(e);}}

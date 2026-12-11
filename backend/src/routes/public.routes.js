@@ -1,0 +1,1 @@
+import {Router} from 'express';import {getPublishedPortfolio} from '../controllers/public.controller.js';const router=Router();router.get('/portfolio/:slug',getPublishedPortfolio);export default router;

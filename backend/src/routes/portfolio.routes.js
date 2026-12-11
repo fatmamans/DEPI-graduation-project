@@ -1,0 +1,15 @@
+import { Router } from 'express';
+import { requireAuth } from '../middleware/auth.middleware.js';
+import { listPortfolios, createPortfolio, getPortfolio, updatePortfolio, deletePortfolio, publishPortfolio, unpublishPortfolio, duplicatePortfolio, checkPortfolioSlug } from '../controllers/portfolio.controller.js';
+const router = Router();
+router.use(requireAuth);
+router.get('/check-slug', checkPortfolioSlug);
+router.get('/', listPortfolios);
+router.post('/', createPortfolio);
+router.get('/:id', getPortfolio);
+router.put('/:id', updatePortfolio);
+router.delete('/:id', deletePortfolio);
+router.post('/:id/duplicate', duplicatePortfolio);
+router.post('/:id/publish', publishPortfolio);
+router.post('/:id/unpublish', unpublishPortfolio);
+export default router;

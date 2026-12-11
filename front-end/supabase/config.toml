@@ -1,0 +1,7 @@
+# Minimal Supabase CLI config. Run `supabase init` if you want the full generated file.
+project_id = "nurafolio"
+
+# The payment webhook is called by the payment provider (no user JWT), so the gateway
+# must not require one. Its security is the provider signature check inside the function.
+[functions.payment-webhook]
+verify_jwt = false
