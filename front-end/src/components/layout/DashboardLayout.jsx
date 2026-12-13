@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import Logo, { LogoMark } from '../common/Logo.jsx';
+import Logo from '../common/Logo.jsx';
 import Icon from '../common/Icon.jsx';
 import LanguageSwitch from '../common/LanguageSwitch.jsx';
 import { useAuth } from '../../context/AuthContext.jsx';
@@ -29,7 +29,7 @@ function Shell() {
     <div className="nf-app">
       <a href="#main" className="nf-skip">Skip to content</a>
       <aside className={`nf-sidebar ${open ? 'is-open' : ''}`} aria-label="Dashboard navigation">
-        <Logo to="/app" />
+        <Logo to="/" />
         <nav className="nf-side-nav">
           {NAV.map(([to, key, icon, end]) => (
             <NavLink key={to} to={to} end={!!end} className={({ isActive }) => (isActive ? 'is-active' : '')}>
@@ -45,7 +45,7 @@ function Shell() {
       <div className="nf-main">
         <div className="nf-topbar">
           <button type="button" className="nf-btn nf-btn--ghost nf-btn--icon" aria-label="Open menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}><Icon name={open ? 'x' : 'menu'} /></button>
-          <span className="nf-logo"><LogoMark size={26} />NuraFolio</span>
+          <Logo to="/" />
           <LanguageSwitch />
         </div>
         <main id="main" className="nf-main-inner"><Outlet /></main>
