@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getTrustProxySetting } from '../backend prof/backend/nurab/src/config/trustProxy.js';
+import { getTrustProxySetting } from '../../backend/src/config/trustProxy.js';
 
 test('trusts one reverse proxy by default in production', () => {
   assert.equal(getTrustProxySetting({ NODE_ENV: 'production' }), 1);

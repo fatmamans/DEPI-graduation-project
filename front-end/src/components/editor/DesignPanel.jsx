@@ -1,6 +1,6 @@
 import { Field, SelectField } from '../common/Fields.jsx';
 import { Alert } from '../common/Bits.jsx';
-import { COLOR_KEYS, FONT_OPTIONS, RADIUS_OPTIONS, cleanColor, themeWarnings } from '../../lib/portfolioSchema.js';
+import { COLOR_KEYS, FONT_OPTIONS, RADIUS_OPTIONS, TEMPLATE_PRESETS, TEMPLATE_PRESET_DETAILS, cleanColor, themeWarnings } from '../../lib/portfolioSchema.js';
 
 const LABELS = { bg: 'Background', surface: 'Cards', text: 'Text', muted: 'Secondary text', accent: 'Accent' };
 
@@ -10,6 +10,18 @@ export default function DesignPanel({ doc, onChange }) {
   const warnings = themeWarnings(th);
   return (
     <div style={{ display: 'grid', gap: 16 }}>
+      <SelectField label="Portfolio template" value={TEMPLATE_PRESETS.includes(th.preset) ? th.preset : 'custom'} onChange={(e) => {
+        const preset = e.target.value;
+        if (preset === 'custom') {
+          setTheme({ preset: 'custom' });
+          return;
+        }
+        const detail = TEMPLATE_PRESET_DETAILS[preset];
+        setTheme({ preset, mode: detail.mode, colors: { ...detail.colors }, fonts: { heading: detail.heading, body: detail.body }, radius: detail.radius });
+      }}>
+        {TEMPLATE_PRESETS.map((preset) => <option key={preset} value={preset}>{TEMPLATE_PRESET_DETAILS[preset].label}</option>)}
+        <option value="custom">Custom</option>
+      </SelectField>
       <SelectField label="Language & direction" value={doc.meta.lang} onChange={(e) => onChange({ ...doc, meta: { ...doc.meta, lang: e.target.value } })}>
         <option value="en">English (left to right)</option><option value="ar">العربية (right to left)</option>
       </SelectField>

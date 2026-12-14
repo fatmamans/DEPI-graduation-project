@@ -29,7 +29,12 @@ const app = express();
 app.set('trust proxy', getTrustProxySetting());
 app.use(helmet());
 app.use(cors({ origin: createCorsOrigin(getAllowedOrigins()), credentials: true }));
-// Stripe requires the untouched request bytes to verify webhook signatures.
+
+// Allow public uploaded images to load from the frontend origin.
+app.use('/api/storage/public', (_req, res, next) => {
+  res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+  next();
+});// Stripe requires the untouched request bytes to verify webhook signatures.
 app.post('/api/billing/webhook', express.raw({ type: 'application/json' }), stripeWebhook);
 app.use(express.json({ limit: '5mb' }));
 app.use(rateLimit({ windowMs: 15 * 60 * 1000, limit: 300, standardHeaders: 'draft-7', legacyHeaders: false }));

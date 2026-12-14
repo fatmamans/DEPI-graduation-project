@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { templates } from '../backend prof/backend/nurab/src/controllers/catalog.controller.js';
+import { templates } from '../../backend/src/controllers/catalog.controller.js';
 
 test('Backend catalog preserves all six seeded templates and their design configs', () => {
   assert.equal(templates.length, 6);

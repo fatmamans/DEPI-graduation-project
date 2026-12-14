@@ -51,3 +51,69 @@ export async function stripeWebhook(req,res,next){try{
   await StripeEvent.create({id:event.id,type:event.type});
   return res.json({received:true});
 }catch(e){return next(e);}}
+/**
+ * Development-only payment simulation.
+ * This endpoint must never be available in production.
+ */
+export async function createDemoCheckout(req, res, next) {
+  try {
+    if (process.env.NODE_ENV !== 'development') {
+      return res.status(404).json({
+        code: 'not_found',
+        message: 'Not found.',
+      });
+    }
+
+    const outcome = req.body?.outcome;
+
+    if (!['success', 'failure'].includes(outcome)) {
+      return res.status(400).json({
+        code: 'invalid_demo_outcome',
+        message: 'Outcome must be success or failure.',
+      });
+    }
+
+    if (outcome === 'success' && req.user.plan_code === 'premium') {
+      return res.status(409).json({
+        code: 'already_premium',
+        message: 'This account already has Premium.',
+      });
+    }
+
+    const paid = outcome === 'success';
+
+    const payment = await Payment.create({
+      userId: req.user._id,
+      provider: 'demo',
+      amount: 0,
+      currency: 'usd',
+      plan: 'premium',
+      status: paid ? 'paid' : 'failed',
+      paidAt: paid ? new Date() : null,
+    });
+
+    if (paid) {
+      req.user.plan_code = 'premium';
+
+      req.user.subscription = {
+        status: 'active',
+        provider: 'demo',
+        demo: true,
+        stripe_subscription_id: '',
+        current_period_end: null,
+        cancel_at_period_end: false,
+      };
+
+      await req.user.save();
+    }
+
+    return res.json({
+      success: true,
+      outcome,
+      plan_code: req.user.plan_code,
+      paymentId: String(payment._id),
+    });
+  } catch (error) {
+    return next(error);
+  }
+}

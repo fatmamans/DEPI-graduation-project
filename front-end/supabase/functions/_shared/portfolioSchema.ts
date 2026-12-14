@@ -22,7 +22,16 @@ export const FONT_OPTIONS = [
 ];
 export const RADIUS_OPTIONS = ['none', 'sm', 'md', 'lg'];
 export const THEME_MODES = ['dark', 'light'];
-export const PRESETS = ['minimal', 'editorial', 'freelance', 'engineer', 'studio', 'graduate', 'custom'];
+export const PRESETS = ['minimal', 'modern', 'classic', 'colorful', 'futuristic', 'creative', 'editorial', 'freelance', 'engineer', 'studio', 'graduate', 'custom'];
+export const TEMPLATE_PRESETS = ['minimal', 'modern', 'classic', 'colorful', 'futuristic', 'creative'];
+export const TEMPLATE_PRESET_DETAILS = {
+  minimal: { label: 'Minimal', mode: 'light', colors: { bg: '#ffffff', surface: '#f3f4f6', text: '#111827', muted: '#4b5563', accent: '#2563eb' }, heading: 'Inter', body: 'Inter', radius: 'md' },
+  modern: { label: 'Modern', mode: 'dark', colors: { bg: '#0f172a', surface: '#1e293b', text: '#f8fafc', muted: '#cbd5e1', accent: '#60a5fa' }, heading: 'Space Grotesk', body: 'Inter', radius: 'lg' },
+  classic: { label: 'Classic', mode: 'light', colors: { bg: '#faf8f5', surface: '#ffffff', text: '#292524', muted: '#57534e', accent: '#78350f' }, heading: 'Playfair Display', body: 'DM Serif Display', radius: 'sm' },
+  colorful: { label: 'Colorful', mode: 'light', colors: { bg: '#fffbeb', surface: '#ffffff', text: '#1e1b4b', muted: '#312e81', accent: '#db2777' }, heading: 'Poppins', body: 'Poppins', radius: 'lg' },
+  futuristic: { label: 'Futuristic', mode: 'dark', colors: { bg: '#050816', surface: 'rgba(15, 23, 42, 0.85)', text: '#e0f2fe', muted: '#cbd5e1', accent: '#22d3ee' }, heading: 'JetBrains Mono', body: 'JetBrains Mono', radius: 'sm' },
+  creative: { label: 'Creative', mode: 'light', colors: { bg: '#f5f3ef', surface: '#ffffff', text: '#1c2526', muted: '#2a7b76', accent: '#e05a47' }, heading: 'Poppins', body: 'Inter', radius: 'none' },
+};
 export const VARIANTS = {
   projects: ['grid', 'list'],
   experience: ['timeline', 'list'],
@@ -149,16 +158,33 @@ export function contrastRatio(a, b) {
 // ---------------------------------------------------------------------------
 export function cleanTheme(t = {}, { enforceContrast = false } = {}) {
   const src = t && typeof t === 'object' ? t : {};
+  const legacyPreset = {
+    editorial: 'classic',
+    freelance: 'creative',
+    engineer: 'futuristic',
+    studio: 'modern',
+    graduate: 'colorful',
+  };
+  const rawPreset = PRESETS.includes(src.preset) ? src.preset : 'custom';
+  const preset = legacyPreset[rawPreset] || rawPreset;
   const mode = THEME_MODES.includes(src.mode) ? src.mode : 'dark';
   const colors = {};
-  for (const k of COLOR_KEYS) colors[k] = cleanColor(src.colors?.[k], DEFAULT_COLORS[mode][k]);
+  const presetDetail = TEMPLATE_PRESET_DETAILS[preset];
+  for (const k of COLOR_KEYS) {
+    colors[k] = presetDetail
+      ? cleanColor(presetDetail.colors[k], presetDetail.colors[k])
+      : cleanColor(src.colors?.[k], DEFAULT_COLORS[mode][k]);
+  }
   const font = (f) => (FONT_OPTIONS.includes(f) ? f : 'Inter');
   const theme = {
-    preset: PRESETS.includes(src.preset) ? src.preset : 'custom',
-    mode,
+    preset,
+    mode: presetDetail?.mode || mode,
     colors,
-    fonts: { heading: font(src.fonts?.heading), body: font(src.fonts?.body) },
-    radius: RADIUS_OPTIONS.includes(src.radius) ? src.radius : 'md',
+    fonts: {
+      heading: font(presetDetail?.heading || src.fonts?.heading),
+      body: font(presetDetail?.body || src.fonts?.body),
+    },
+    radius: presetDetail ? presetDetail.radius : (RADIUS_OPTIONS.includes(src.radius) ? src.radius : 'md'),
   };
   if (enforceContrast) {
     const d = DEFAULT_COLORS[mode];

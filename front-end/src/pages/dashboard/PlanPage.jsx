@@ -7,7 +7,10 @@ import { usePlan } from '../../context/PlanContext.jsx';
 import { useAsync } from '../../hooks/useAsync.js';
 import { ApiError, friendlyError } from '../../lib/errors.js';
 import { listMyPayments, listPlans } from '../../services/catalogService.js';
-import { startCheckout } from '../../services/billingService.js';
+import {
+  startCheckout,
+  simulateDemoCheckout,
+} from '../../services/billingService.js';
 
 const money = (c, cur) => new Intl.NumberFormat('en-US', { style: 'currency', currency: cur || 'USD' }).format(c / 100);
 const fmt = (d) => (d ? new Date(d).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : '—');
@@ -42,7 +45,34 @@ export default function PlanPage() {
     try { await startCheckout(); }
     catch (e) { setNotice({ type: e instanceof ApiError && e.code === 'payments_not_configured' ? 'info' : 'error', text: friendlyError(e) }); setBusy(false); }
   };
+const runDemoCheckout = async (outcome) => {
+  setBusy(true);
+  setNotice(null);
 
+  try {
+    const result = await simulateDemoCheckout(outcome);
+
+    await refresh();
+    await payments.reload();
+
+    setNotice({
+      type: outcome === 'success' ? 'success' : 'info',
+      text:
+        outcome === 'success'
+          ? 'Demo payment successful. Premium has been activated.'
+          : 'Demo payment failed. Your current plan remains unchanged.',
+    });
+
+    return result;
+  } catch (error) {
+    setNotice({
+      type: 'error',
+      text: friendlyError(error),
+    });
+  } finally {
+    setBusy(false);
+  }
+};
   const sub = plan?.subscription;
   const premium = plans.data?.find((p) => p.code === 'premium');
   const free = plans.data?.find((p) => p.code === 'free');
@@ -86,7 +116,45 @@ export default function PlanPage() {
             <div className="nf-plan-head"><h3>Premium Plan</h3>{isPremium ? <span className="nf-badge nf-badge--ok">Current</span> : <span className="nf-badge nf-badge--premium-solid"><Icon name="award" size={12} />Premium</span>}</div>
             <div className="nf-plan-price">{premium?.price_cents == null ? 'Configured Plan' : `${money(premium.price_cents, premium.currency)}/mo`}</div>
             <ul className="nf-checks nf-mt-24">{[`${premium?.monthly_generation_limit ?? 'Expanded'} AI generations per month`, 'All Premium templates', 'Advanced AI generation from scratch', 'Advanced visual customization'].map((x) => <li key={x}><Icon name="check" size={16} />{x}</li>)}</ul>
-            {!isPremium && <button type="button" className="nf-btn nf-btn--primary nf-btn--block" onClick={upgrade} disabled={busy}>{busy && <span className="nf-spin" />}Upgrade to Premium</button>}
+            {!isPremium && (
+  <>
+    <button
+      type="button"
+      className="nf-btn nf-btn--primary nf-btn--block"
+      onClick={upgrade}
+      disabled={busy}
+    >
+      {busy && <span className="nf-spin" />}
+      Upgrade to Premium
+    </button>
+
+    {import.meta.env.DEV && (
+      <div className="nf-mt-16">
+        <p className="nf-hint">
+          Development testing only — no real payment will be processed.
+        </p>
+
+        <button
+          type="button"
+          className="nf-btn nf-btn--block"
+          onClick={() => runDemoCheckout('success')}
+          disabled={busy}
+        >
+          Simulate Successful Payment
+        </button>
+
+        <button
+          type="button"
+          className="nf-btn nf-btn--block nf-mt-8"
+          onClick={() => runDemoCheckout('failure')}
+          disabled={busy}
+        >
+          Simulate Failed Payment
+        </button>
+      </div>
+    )}
+  </>
+)}
           </article>
         </div>
         {notice && <div className="nf-mt-16"><Alert type={notice.type}>{notice.text}</Alert></div>}

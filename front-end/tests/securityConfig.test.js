@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createCorsOrigin, getAllowedOrigins } from '../backend prof/backend/nurab/src/config/corsOptions.js';
+import { createCorsOrigin, getAllowedOrigins } from '../../backend/src/config/corsOptions.js';
 
 test('production CORS uses only explicitly configured origins', () => {
   const allowed = getAllowedOrigins({ NODE_ENV: 'production', CLIENT_URL: 'https://app.example.com, https://admin.example.com ' });

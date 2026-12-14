@@ -1,6 +1,10 @@
 import mongoose from 'mongoose';
 const paymentSchema = new mongoose.Schema({
-  userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
+  userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },provider: {
+  type: String,
+  enum: ['stripe', 'demo'],
+  default: 'stripe',
+},
   stripeSessionId: { type: String, unique: true, sparse: true },
   stripeInvoiceId: { type: String, unique: true, sparse: true },
   amount: { type: Number, default: 0 }, currency: { type: String, default: 'usd' },
