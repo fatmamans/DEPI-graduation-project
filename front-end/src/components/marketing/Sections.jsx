@@ -25,13 +25,8 @@ export function Hero() {
             <span><Icon name="checkCircle" size={16} />Built for devs, designers &amp; students</span>
           </div>
         </div>
-        <div className="nf-mock" aria-hidden="true">
-          <div className="nf-mock-bar"><i /><i /><i /><span className="url">maya-lin.nurafolio.app</span><span className="nf-badge nf-badge--violet"><Icon name="sparkles" size={12} />AI Generated</span></div>
-          <div className="nf-mock-grid">
-            <div className="nf-mock-shot"><img src="/images/dev-portfolio-sample.jpg" alt="" /></div>
-            <div className="nf-mock-shot" />
-          </div>
-          <div className="nf-mock-file"><Icon name="file" size={18} />CV_MayaLin_2026.pdf synced to 4 case studies<span className="nf-badge nf-badge--ok">Ready</span></div>
+        <div className="nf-mock nf-mock--image" aria-hidden="true">
+          <img src="/product-mockup.svg" alt="" />
         </div>
       </div>
     </section>

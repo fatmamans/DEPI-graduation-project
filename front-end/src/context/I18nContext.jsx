@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import en from '../i18n/en.js';
 import ar from '../i18n/ar.js';
+import { translateSiteUi } from '../i18n/uiArabic.js';
 
 const DICTS = { en, ar };
 const I18nContext = createContext(null);
@@ -19,6 +20,7 @@ export function I18nProvider({ children }) {
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    return translateSiteUi(lang);
   }, [lang]);
 
   const setLang = useCallback((l) => {
